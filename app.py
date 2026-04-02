@@ -1,25 +1,20 @@
 from flask import Flask
-import logging
+from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
 
 
 app = Flask(__name__)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:1111@localhost/db_name'
+db = SQLAlchemy(app)
 
 
-app.logger.setLevel(logging.DEBUG)
+class User(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+
+    def __repr__(self):
+        return '<User %r>' % self.username
 
 
-logging.basicConfig(filename='application.log', level=logging.DEBUG, format='%(asctime)s:%(levelname)s:%(message)s')
-
-
-@app.route('/')
-def home():
-    app.logger.debug('Debug level log')
-    app.logger.info('Info level log')
-    app.logger.warning('Warning level log')
-    app.logger.error('Error level log')
-    app.logger.critical('Critical level log')
-    return 'Hello, World!'
-
-
-if __name__ == '__main__':
-    app.run(debug=True)
+migrate = Migrate(app, db)
